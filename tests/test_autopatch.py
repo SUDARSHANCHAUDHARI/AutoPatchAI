@@ -53,6 +53,19 @@ class AutoPatchTests(unittest.TestCase):
         self.assertEqual(4, summary["planned_upgrades"])
         self.assertIn("Priority Queue", report)
 
+    def test_parses_specifiers_markers_and_registry_images(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            req = Path(tmp, "requirements.txt")
+            req.write_text("-r base.txt\nflask>=2.0\nrequests==2.31.0  # pinned\nuvloop==0.19.0; sys_platform != 'win32'\n", encoding="utf-8")
+            dockerfile = Path(tmp, "Dockerfile")
+            dockerfile.write_text("FROM --platform=linux/amd64 localhost:5000/team/app AS base\nFROM node:22-slim@sha256:abc\n", encoding="utf-8")
+            deps = {(d["name"], d["version"]) for d in parse_files([req, dockerfile])}
+
+        self.assertEqual(
+            {("flask", "unpinned"), ("requests", "2.31.0"), ("uvloop", "0.19.0"), ("localhost:5000/team/app", "latest"), ("node", "22-slim")},
+            deps,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

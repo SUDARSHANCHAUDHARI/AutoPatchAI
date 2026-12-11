@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 
@@ -15,10 +16,13 @@ def parse_package_json(path: Path) -> list[dict]:
 def parse_requirements(path: Path) -> list[dict]:
     deps = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
+        # Drop inline comments and environment markers; skip pip options such as -r / -e.
+        stripped = line.split("#", 1)[0].split(";", 1)[0].strip()
+        if not stripped or stripped.startswith("-"):
             continue
         name, sep, version = stripped.partition("==")
+        if not sep:
+            name = re.split(r"[<>=!~\[\s]", stripped, maxsplit=1)[0]
         deps.append({"ecosystem": "python", "name": name.strip(), "version": version.strip() if sep else "unpinned", "source": str(path)})
     return deps
 
@@ -26,9 +30,13 @@ def parse_requirements(path: Path) -> list[dict]:
 def parse_dockerfile(path: Path) -> list[dict]:
     deps = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        if line.lower().startswith("from "):
-            image = line.split()[1]
-            name, _, version = image.partition(":")
+        parts = [part for part in line.split() if not part.startswith("--")]
+        if len(parts) >= 2 and parts[0].lower() == "from":
+            image = parts[1].split("@", 1)[0]
+            # The tag is after the last colon only when no "/" follows it (a registry port is not a tag).
+            name, sep, version = image.rpartition(":")
+            if not sep or "/" in version:
+                name, version = image, ""
             deps.append({"ecosystem": "docker", "name": name, "version": version or "latest", "source": str(path)})
     return deps
 
