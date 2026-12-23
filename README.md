@@ -5,7 +5,7 @@
 [![Security](https://img.shields.io/badge/security-defensive%20lab-purple)](#safe-use)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Dependency vulnerability scanner and upgrade planner. Scans `package.json`, `requirements.txt`, and `Dockerfile` base images, flags risky pins, and produces an upgrade plan with PR preview output.
+Demo dependency scanner and upgrade planner. Scans `package.json`, `requirements.txt`, and `Dockerfile` base images, flags risky pins, and produces an upgrade plan with PR preview output.
 
 ---
 
@@ -29,14 +29,14 @@ Dependency vulnerability scanner and upgrade planner. Scans `package.json`, `req
 
 ## Overview
 
-AutoPatch AI is a defensive analysis tool that audits dependency manifests for known vulnerabilities, unpinned versions, and `latest` tag usage. It generates a structured upgrade plan with priority, severity, and confidence metadata, plus a reviewer-friendly risk report and PR preview ready for handoff.
+AutoPatch AI is a defensive analysis tool that checks dependency manifests for unpinned versions, `latest` tag usage, and a small built-in list of vulnerable versions. The list has three entries (lodash 4.17.20, django 3.2.0, and untagged or `latest` python images), so a clean result does not mean your dependencies are safe. It generates a structured upgrade plan with priority, severity, and confidence metadata, plus a reviewer-friendly risk report and PR preview ready for handoff.
 
 The current MVP is a Python CLI. A FastAPI + React web dashboard is scaffolded under `apps/` for future development.
 
 ## Features
 
 - Scans `package.json`, `requirements.txt`, and Dockerfile base images
-- Offline vulnerability ruleset for repeatable demos
+- Three-entry offline ruleset for repeatable demos, not a vulnerability database
 - Flags vulnerable, unpinned, and `latest` dependency usage
 - Generates an upgrade plan with priority, severity, and confidence
 - Produces a reviewer-friendly risk report and PR preview
