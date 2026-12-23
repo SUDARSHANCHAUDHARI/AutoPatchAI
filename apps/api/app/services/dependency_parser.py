@@ -51,4 +51,6 @@ def parse_files(paths: list[Path]) -> list[dict]:
             deps.extend(parse_requirements(path))
         elif "dockerfile" in lower:
             deps.extend(parse_dockerfile(path))
+        else:
+            raise ValueError(f"unsupported file: {path} (expected package.json, requirements.txt or a Dockerfile)")
     return deps

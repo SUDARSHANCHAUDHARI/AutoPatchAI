@@ -19,7 +19,13 @@ def main() -> None:
     parser.add_argument("files", nargs="+", type=Path)
     parser.add_argument("--out-dir", type=Path, default=Path("data/reports"))
     args = parser.parse_args()
-    deps = parse_files(args.files)
+    for path in args.files:
+        if path.is_dir() or not path.exists():
+            parser.error(f"input file not found: {path}")
+    try:
+        deps = parse_files(args.files)
+    except ValueError as error:
+        parser.error(str(error))
     findings = scan_vulnerabilities(deps)
     plan = plan_upgrades(findings)
     summary = summarize_findings(deps, findings, plan)
