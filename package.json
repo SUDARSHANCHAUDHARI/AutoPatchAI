@@ -1,7 +1,7 @@
 {
   "name": "autopatch-ai",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.4",
   "description": "AutoPatch AI scaffold",
   "scripts": {
     "setup": "bash scripts/setup.sh",

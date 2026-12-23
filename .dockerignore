@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+!.env.example
+.claude
+.codex
+.ai
+graphify-out
+repoguard-results
